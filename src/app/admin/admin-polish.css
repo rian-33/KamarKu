@@ -1,8 +1,7 @@
 .admin-login-page {
   background:
     radial-gradient(ellipse at 82% 16%, rgb(201 162 39 / 12%), transparent 28%),
-    radial-gradient(ellipse at 16% 80%, rgb(74 124 89 / 12%), transparent 34%),
-    #f6f7f4;
+    radial-gradient(ellipse at 16% 80%, rgb(74 124 89 / 12%), transparent 34%), #f6f7f4;
 }
 
 .admin-login-card {
@@ -15,7 +14,9 @@
 .admin-login-card input {
   width: 100%;
   background: #fff;
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .admin-login-card input:focus,
@@ -33,7 +34,9 @@
 .admin-submit {
   border-radius: 7px;
   cursor: pointer;
-  transition: background 160ms ease, transform 160ms ease;
+  transition:
+    background 160ms ease,
+    transform 160ms ease;
 }
 
 .admin-submit:hover:not(:disabled) {
@@ -55,7 +58,9 @@
   align-items: center;
   gap: 12px;
   min-height: 46px;
-  transition: background 150ms ease, color 150ms ease;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
 }
 
 .admin-sidebar nav button svg,
@@ -118,7 +123,9 @@
   min-height: 38px;
   border-radius: 7px;
   cursor: pointer;
-  transition: background 150ms ease, border-color 150ms ease;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease;
 }
 
 .admin-row-actions button:hover,
