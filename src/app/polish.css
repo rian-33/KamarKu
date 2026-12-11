@@ -1126,3 +1126,147 @@ select {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Editorial direction: a more place-specific, quiet Ubud arrival. */
+.hero {
+  min-height: 620px;
+  height: min(720px, 76vw);
+  background: #1c3028;
+}
+
+.hero-image {
+  background:
+    linear-gradient(90deg, rgba(18, 37, 29, 0.82) 0%, rgba(18, 37, 29, 0.55) 43%, rgba(18, 37, 29, 0.08) 100%),
+    linear-gradient(0deg, rgba(18, 37, 29, 0.24), transparent 40%),
+    url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2200&q=90') center 54% / cover;
+}
+
+.hero-content {
+  padding-top: clamp(100px, 12vw, 160px);
+}
+
+.hero-content .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #e2d4a7;
+}
+
+.hero-content .eyebrow::before {
+  content: '';
+  width: 32px;
+  height: 1px;
+  background: currentColor;
+}
+
+.hero h1 {
+  max-width: 740px;
+  margin-block: 22px 18px;
+  font-size: clamp(72px, 9vw, 112px);
+}
+
+.hero h1 em {
+  color: #e5d7a8;
+}
+
+.hero-content > p {
+  max-width: 390px;
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+.hero .button-gold {
+  min-height: 52px;
+  padding-inline: 23px;
+  background: #e0cf9c;
+  color: #20392f;
+}
+
+.hero .button-gold:hover {
+  background: #efe3bd;
+}
+
+.hero-note {
+  max-width: 330px;
+  border-top: 1px solid rgba(255, 255, 255, 0.32);
+  padding-top: 13px;
+  margin-top: 32px;
+  font-size: 13px;
+}
+
+.hero-caption {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  letter-spacing: 0.18em;
+}
+
+.hero-caption::before {
+  content: '';
+  width: 28px;
+  height: 1px;
+  background: #e0cf9c;
+}
+
+.intro {
+  padding-block: 112px 76px;
+  gap: clamp(40px, 9vw, 130px);
+}
+
+.intro h2 {
+  max-width: 500px;
+}
+
+.quick-grid {
+  gap: 30px;
+  padding-bottom: 112px;
+}
+
+.quick-photo {
+  height: clamp(230px, 24vw, 320px);
+}
+
+.quick-card h3 {
+  margin-top: 21px;
+}
+
+@media (max-width: 700px) {
+  .hero {
+    height: 690px;
+    min-height: 590px;
+  }
+
+  .hero-image {
+    background-position: 60% center;
+    background-image:
+      linear-gradient(90deg, rgba(18, 37, 29, 0.76), rgba(18, 37, 29, 0.27)),
+      linear-gradient(0deg, rgba(18, 37, 29, 0.62), transparent 72%),
+      url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=85');
+  }
+
+  .hero-content {
+    padding-top: 112px;
+  }
+
+  .hero h1 {
+    font-size: clamp(66px, 17vw, 88px);
+  }
+
+  .hero-content > p {
+    max-width: 330px;
+  }
+
+  .hero-caption {
+    bottom: 21px;
+  }
+
+  .intro {
+    padding-block: 72px 46px;
+    gap: 16px;
+  }
+
+  .quick-grid {
+    gap: 28px;
+    padding-bottom: 76px;
+  }
+}
