@@ -1270,3 +1270,181 @@ select {
     padding-bottom: 76px;
   }
 }
+
+/* Final layout cleanup: consistent rhythm, surfaces, and small-screen spacing. */
+:root {
+  --content-width: 1200px;
+  --surface-shadow: 0 14px 36px rgba(32, 57, 47, 0.07);
+}
+
+.container,
+.hero-content {
+  width: min(var(--content-width), calc(100% - 64px));
+}
+
+.topbar {
+  padding-inline: max(32px, calc((100vw - var(--content-width)) / 2));
+}
+
+.intro {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr);
+  gap: clamp(40px, 7vw, 96px);
+}
+
+.quick-grid,
+.room-grid,
+.facility-grid,
+.meal-grid {
+  align-items: stretch;
+}
+
+.room-card,
+.facility-card,
+.meal-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--neutral-0);
+  box-shadow: var(--surface-shadow);
+}
+
+.room-card,
+.facility-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.room-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.room-info > .button,
+.facility-more {
+  margin-top: auto;
+}
+
+.facility-card {
+  padding-bottom: 18px;
+  overflow: hidden;
+}
+
+.facility-card .facility-image {
+  margin-bottom: 18px;
+}
+
+.facility-card p {
+  flex: 1;
+}
+
+.search-panel,
+.lookup {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--surface-shadow);
+}
+
+.search-panel {
+  align-items: end;
+  gap: 18px;
+  padding: 24px;
+}
+
+.search-panel label,
+.booking-form label,
+.meal-date label {
+  display: grid;
+  gap: 8px;
+  line-height: 1.35;
+}
+
+.search-panel input,
+.search-panel select,
+.booking-form input,
+.booking-form select,
+.meal-date input,
+.lookup-control input {
+  width: 100%;
+  border: 1px solid #d9d7ce;
+  border-radius: 6px;
+  background: #fffefa;
+  padding: 10px 12px;
+}
+
+.category-chip {
+  border-radius: 999px;
+}
+
+.filters {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.booking-modal {
+  border: 1px solid rgba(230, 225, 215, 0.9);
+  border-radius: 12px;
+}
+
+.modal-backdrop {
+  padding: 20px;
+}
+
+.footer-main {
+  gap: clamp(28px, 5vw, 72px);
+}
+
+@media (max-width: 900px) {
+  .container,
+  .hero-content {
+    width: calc(100% - 48px);
+  }
+
+  .intro {
+    gap: 36px;
+  }
+
+  .search-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .search-panel > .button {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 620px) {
+  .container,
+  .hero-content {
+    width: calc(100% - 36px);
+  }
+
+  .topbar {
+    padding-inline: 18px;
+  }
+
+  .intro {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .search-panel {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 18px;
+  }
+
+  .search-panel > .button {
+    grid-column: auto;
+    width: 100%;
+  }
+
+  .room-card,
+  .facility-card,
+  .meal-card {
+    border-radius: 6px;
+  }
+
+  .footer-main {
+    gap: 24px 18px;
+  }
+}
