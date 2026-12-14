@@ -13,9 +13,10 @@ export async function POST(request: NextRequest, context: { params: Promise<{ co
   const body = await request.json().catch(() => null) as { email?: unknown } | null;
   if (typeof body?.email !== 'string' || !body.email.includes('@')) return NextResponse.json({ error: 'Masukkan email yang digunakan untuk booking.' }, { status: 400 });
   const db = getDb();
-  const booking = db.prepare('SELECT code,email,check_in AS checkIn,status,payment_status AS paymentStatus,payment_order_id AS orderId,payment_token AS token,total FROM bookings WHERE code=?').get(code.toUpperCase()) as { code:string;email:string;checkIn:string;status:string;paymentStatus:string;orderId:string|null;token:string|null;total:number }|undefined;
+  const booking = db.prepare('SELECT code,email,check_in AS checkIn,status,payment_status AS paymentStatus,payment_order_id AS orderId,payment_token AS token,total,early_checkout_status AS earlyCheckoutStatus FROM bookings WHERE code=?').get(code.toUpperCase()) as { code:string;email:string;checkIn:string;status:string;paymentStatus:string;orderId:string|null;token:string|null;total:number;earlyCheckoutStatus:string|null }|undefined;
   if (!booking || booking.email.toLowerCase() !== body.email.trim().toLowerCase()) return NextResponse.json({ error: 'Booking tidak ditemukan atau data tidak cocok.' }, { status: 404 });
   if (!['pending','confirmed'].includes(booking.status)) return NextResponse.json({ error: 'Booking ini sudah tidak dapat dibatalkan.' }, { status: 409 });
+  if (booking.earlyCheckoutStatus === 'approved') return NextResponse.json({ error: 'Checkout lebih awal sudah disetujui dan refund awal sudah diproses. Hubungi hotel untuk perubahan berikutnya.' }, { status: 409 });
   if (Date.now() >= cancellationDeadline(booking.checkIn)) return NextResponse.json({ error: 'Batas pembatalan sudah lewat. Pembatalan tersedia sampai 2 jam sebelum check-in pukul 14.00 WITA.' }, { status: 409 });
 
   let refundStatus = 'not_required';
@@ -54,7 +55,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ co
   }
 
   const cancelledAt = new Date().toISOString();
-  const result = db.prepare("UPDATE bookings SET status='cancelled',payment_status=CASE WHEN payment_status='pending' THEN 'cancelled' ELSE payment_status END,refund_status=?,cancelled_at=?,identity_delete_at=? WHERE code=? AND status IN ('pending','confirmed')").run(refundStatus,cancelledAt,addRetentionDays(hotelToday()),booking.code);
+  const result = db.prepare("UPDATE bookings SET status='cancelled',payment_status=CASE WHEN payment_status='pending' THEN 'cancelled' ELSE payment_status END,refund_status=?,cancelled_at=?,identity_delete_at=?,early_checkout_status=CASE WHEN early_checkout_status='pending' THEN 'cancelled' ELSE early_checkout_status END WHERE code=? AND status IN ('pending','confirmed')").run(refundStatus,cancelledAt,addRetentionDays(hotelToday()),booking.code);
   if (!result.changes) return NextResponse.json({ error: 'Status booking berubah. Muat ulang lalu periksa kembali.' }, { status: 409 });
   return NextResponse.json({ ok: true, status: 'cancelled', refundStatus, message: refundStatus === 'manual_required' ? 'Booking dibatalkan. Hubungi hotel untuk menyelesaikan refund.' : refundStatus === 'refund_requested' ? 'Booking dibatalkan dan permintaan refund sudah dikirim ke Midtrans.' : 'Booking dibatalkan.' });
 }

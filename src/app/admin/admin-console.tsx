@@ -27,6 +27,14 @@ type Booking = {
   status: 'pending' | 'confirmed' | 'cancelled' | 'completed';
   paymentStatus: string;
   refundStatus: string | null;
+  earlyCheckoutDate: string | null;
+  earlyCheckoutOriginalCheckOut: string | null;
+  earlyCheckoutStatus: string | null;
+  earlyCheckoutRequestedAt: string | null;
+  earlyCheckoutDecidedAt: string | null;
+  earlyCheckoutRefund: number | null;
+  earlyCheckoutFee: number | null;
+  earlyCheckoutRefundStatus: string | null;
 };
 type Schedule = {
   id: number;
@@ -52,6 +60,12 @@ const bookingNames: Record<Booking['status'], string> = {
   confirmed: 'Terkonfirmasi',
   cancelled: 'Dibatalkan',
   completed: 'Selesai',
+};
+const earlyCheckoutNames: Record<string, string> = {
+  pending: 'Menunggu konfirmasi admin',
+  approved: 'Disetujui',
+  rejected: 'Ditolak',
+  cancelled: 'Dibatalkan',
 };
 export default function AdminConsole() {
   const [section, setSection] = useState<Section>('overview');
@@ -131,6 +145,24 @@ export default function AdminConsole() {
       setMessage(`Status ${booking.code} diperbarui.`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Status booking gagal diubah.');
+    }
+  }
+  async function decideEarlyCheckout(booking: Booking, action: 'approve' | 'reject') {
+    const refund = currency(booking.earlyCheckoutRefund ?? 0);
+    const prompt = action === 'approve'
+      ? `Setujui checkout lebih awal ${booking.code} pada ${booking.earlyCheckoutDate} dengan refund ${refund}?`
+      : `Tolak permintaan checkout lebih awal ${booking.code}?`;
+    if (!window.confirm(prompt)) return;
+    try {
+      const data = await json(`/api/admin/bookings/${encodeURIComponent(booking.code)}/early-checkout`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+      });
+      await refreshAll();
+      setMessage(data.message ?? 'Permintaan checkout lebih awal diperbarui.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Permintaan checkout lebih awal gagal diproses.');
     }
   }
   async function createRoom(event: FormEvent<HTMLFormElement>) {
@@ -359,6 +391,7 @@ export default function AdminConsole() {
                 <BookingTable
                   bookings={bookings.slice(0, 6)}
                   onStatus={setBookingStatus}
+                  onEarlyCheckout={decideEarlyCheckout}
                 />
               </section>
             </>
@@ -405,6 +438,7 @@ export default function AdminConsole() {
                   bookings={filteredBookings}
                   emptyMessage={bookings.length ? 'Tidak ada hasil untuk filter ini.' : 'Belum ada pemesanan.'}
                   onStatus={setBookingStatus}
+                  onEarlyCheckout={decideEarlyCheckout}
                 />
               </section>
             </>
@@ -770,10 +804,12 @@ export default function AdminConsole() {
 function BookingTable({
   bookings,
   onStatus,
+  onEarlyCheckout,
   emptyMessage = 'Belum ada pemesanan.',
 }: {
   bookings: Booking[];
   onStatus: (booking: Booking, status: 'confirmed' | 'cancelled' | 'completed') => void;
+  onEarlyCheckout: (booking: Booking, action: 'approve' | 'reject') => void;
   emptyMessage?: string;
 }) {
   return (
@@ -795,6 +831,13 @@ function BookingTable({
                 Pembayaran: {booking.paymentStatus}
                 {booking.refundStatus ? ` · Refund: ${booking.refundStatus}` : ''}
               </small>
+              {booking.earlyCheckoutStatus && booking.earlyCheckoutDate && (
+                <small>
+                  Checkout lebih awal: {booking.earlyCheckoutDate} ({earlyCheckoutNames[booking.earlyCheckoutStatus] ?? booking.earlyCheckoutStatus})
+                  {' · '}Refund {currency(booking.earlyCheckoutRefund ?? 0)} · Biaya {currency(booking.earlyCheckoutFee ?? 0)}
+                  {booking.earlyCheckoutRefundStatus ? ` · Proses refund: ${booking.earlyCheckoutRefundStatus}` : ''}
+                </small>
+              )}
             </div>
             <span className={`admin-status admin-status-${booking.status}`}>
               {bookingNames[booking.status]}
@@ -803,7 +846,13 @@ function BookingTable({
               {booking.status === 'pending' && booking.paymentStatus === 'paid' && (
                 <button onClick={() => onStatus(booking, 'confirmed')}>Konfirmasi</button>
               )}
-              {['pending', 'confirmed'].includes(booking.status) && (
+              {booking.earlyCheckoutStatus === 'pending' && (
+                <>
+                  <button onClick={() => onEarlyCheckout(booking, 'approve')}>Setujui checkout awal</button>
+                  <button onClick={() => onEarlyCheckout(booking, 'reject')}>Tolak checkout awal</button>
+                </>
+              )}
+              {['pending', 'confirmed'].includes(booking.status) && booking.earlyCheckoutStatus !== 'approved' && (
                 <button onClick={() => onStatus(booking, 'cancelled')}>Batalkan</button>
               )}
               {booking.status === 'confirmed' &&

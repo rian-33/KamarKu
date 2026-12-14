@@ -33,6 +33,9 @@ const bookingMigrations: [string, string][] = [
   ['identity_consent_at', 'TEXT'], ['identity_delete_at', 'TEXT'], ['payment_status', "TEXT NOT NULL DEFAULT 'not_started'"],
   ['payment_order_id', 'TEXT'], ['payment_token', 'TEXT'], ['payment_url', 'TEXT'], ['payment_expires_at', 'TEXT'],
   ['paid_at', 'TEXT'], ['cancelled_at', 'TEXT'], ['refund_status', 'TEXT'],
+  ['early_checkout_date', 'TEXT'], ['early_checkout_original_check_out', 'TEXT'], ['early_checkout_status', 'TEXT'],
+  ['early_checkout_requested_at', 'TEXT'], ['early_checkout_decided_at', 'TEXT'], ['early_checkout_refund', 'INTEGER'],
+  ['early_checkout_fee', 'INTEGER'], ['early_checkout_refund_status', 'TEXT'],
 ];
 
 function migrateBookingColumns(db: DatabaseSync) {
@@ -76,6 +79,14 @@ export function getDb() {
       paid_at TEXT,
       cancelled_at TEXT,
       refund_status TEXT,
+      early_checkout_date TEXT,
+      early_checkout_original_check_out TEXT,
+      early_checkout_status TEXT,
+      early_checkout_requested_at TEXT,
+      early_checkout_decided_at TEXT,
+      early_checkout_refund INTEGER,
+      early_checkout_fee INTEGER,
+      early_checkout_refund_status TEXT,
       CHECK(check_out > check_in)
     );
     CREATE INDEX IF NOT EXISTS bookings_room_dates ON bookings(room_id, check_in, check_out, status);

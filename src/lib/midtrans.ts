@@ -44,10 +44,10 @@ export async function cancelMidtransOrder(orderId: string) {
   return data;
 }
 
-export async function requestMidtransRefund(orderId: string, amount: number, refundKey: string) {
+export async function requestMidtransRefund(orderId: string, amount: number, refundKey: string, reason = 'Pembatalan booking sebelum batas check-in') {
   const response = await fetch(`${apiBase()}/v2/${encodeURIComponent(orderId)}/refund`, {
     method: 'POST', headers: { Authorization: authorization(), Accept: 'application/json', 'Content-Type': 'application/json' },
-    body: JSON.stringify({ refund_key: refundKey, amount, reason: 'Pembatalan booking sebelum batas check-in' }), cache: 'no-store',
+    body: JSON.stringify({ refund_key: refundKey, amount, reason }), cache: 'no-store',
   });
   const data = await response.json().catch(() => null);
   if (!response.ok) throw new Error('Midtrans belum menerima permintaan refund untuk metode pembayaran ini. Hubungi hotel untuk proses refund.');
