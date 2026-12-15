@@ -3,7 +3,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getDb, type RoomRecord } from '@/lib/db';
 import { hotelToday } from '@/lib/date';
-import { createSnapPayment } from '@/lib/midtrans';
 
 export const runtime = 'nodejs';
 
@@ -18,8 +17,6 @@ const payloadSchema = z.object({
 }).refine((value) => value.checkOut > value.checkIn, { path: ['checkOut'], message: 'Tanggal check-out harus setelah check-in.' });
 
 export async function POST(request: NextRequest) {
-  const demoMode = process.env.NODE_ENV !== 'production' && process.env.PAYMENT_DEMO_MODE === 'true';
-  if (!process.env.MIDTRANS_SERVER_KEY && !demoMode) return NextResponse.json({ error: 'Pembayaran belum diaktifkan. Isi kunci Midtrans sandbox atau aktifkan mode simulasi lokal.' }, { status: 503 });
   let input: z.infer<typeof payloadSchema>;
   try {
     input = payloadSchema.parse(await request.json());
@@ -50,18 +47,7 @@ export async function POST(request: NextRequest) {
     try { db.exec('ROLLBACK'); } catch { /* No transaction remains to roll back. */ }
     return NextResponse.json({ error: 'Pemesanan belum dapat disimpan. Silakan coba kembali.' }, { status: 500 });
   }
-  if (demoMode) {
-    const paymentUrl = `${request.nextUrl.origin}/payment/demo?code=${encodeURIComponent(code)}`;
-    db.prepare('UPDATE bookings SET payment_url=? WHERE code=?').run(paymentUrl, code);
-    return NextResponse.json({ booking: { code, name: input.name, email: input.email, roomId: input.roomId, roomName, checkIn: input.checkIn, checkOut: input.checkOut, guests: input.guests, total, status: 'pending', paymentStatus: 'pending', paymentUrl, paymentExpiresAt: expiresAt, demoMode: true } }, { status: 201 });
-  }
-  try {
-    const appUrl = process.env.APP_URL || request.nextUrl.origin;
-    const snap = await createSnapPayment({ orderId: code, amount: total, name: input.name, email: input.email, finishUrl: `${appUrl}/booking/result?code=${encodeURIComponent(code)}` });
-    db.prepare('UPDATE bookings SET payment_token=?,payment_url=? WHERE code=?').run(snap.token, snap.redirect_url, code);
-    return NextResponse.json({ booking: { code, name: input.name, email: input.email, roomId: input.roomId, roomName, checkIn: input.checkIn, checkOut: input.checkOut, guests: input.guests, total, status: 'pending', paymentStatus: 'pending', paymentUrl: snap.redirect_url, paymentExpiresAt: expiresAt } }, { status: 201 });
-  } catch (error) {
-    db.prepare("UPDATE bookings SET status='cancelled',payment_status='failed' WHERE code=?").run(code);
-    return NextResponse.json({ error: error instanceof Error ? error.message : 'Sesi pembayaran gagal dibuat. Silakan coba kembali.' }, { status: 502 });
-  }
+  const paymentUrl = `${request.nextUrl.origin}/payment?code=${encodeURIComponent(code)}`;
+  db.prepare('UPDATE bookings SET payment_url=? WHERE code=?').run(paymentUrl, code);
+  return NextResponse.json({ booking: { code, name: input.name, email: input.email, roomId: input.roomId, roomName, checkIn: input.checkIn, checkOut: input.checkOut, guests: input.guests, total, status: 'pending', paymentStatus: 'pending', paymentUrl, paymentExpiresAt: expiresAt } }, { status: 201 });
 }

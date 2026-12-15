@@ -3,7 +3,6 @@ import { z } from 'zod';
 import { isAdminRequest } from '@/lib/admin-auth';
 import { getDb } from '@/lib/db';
 import { earlyCheckoutQuote } from '@/lib/early-checkout';
-import { getMidtransStatus, requestMidtransRefund } from '@/lib/midtrans';
 
 export const runtime = 'nodejs';
 
@@ -13,7 +12,6 @@ type BookingRow = {
   code: string;
   status: string;
   paymentStatus: string;
-  orderId: string | null;
   checkIn: string;
   checkOut: string;
   total: number;
@@ -30,7 +28,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ c
   const { code } = await context.params;
   const db = getDb();
   const booking = db.prepare(`
-    SELECT code,status,payment_status AS paymentStatus,payment_order_id AS orderId,
+    SELECT code,status,payment_status AS paymentStatus,
       check_in AS checkIn,check_out AS checkOut,total,early_checkout_date AS earlyCheckoutDate,
       early_checkout_status AS earlyCheckoutStatus,
       early_checkout_original_check_out AS earlyCheckoutOriginalCheckOut
@@ -64,13 +62,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ c
     return NextResponse.json({ error: 'Tanggal checkout lebih awal sudah tidak valid terhadap booking ini.' }, { status: 409 });
   }
 
-  const demoMode = process.env.NODE_ENV !== 'production' && process.env.PAYMENT_DEMO_MODE === 'true';
-  let refundStatus = 'not_required';
-  if (quote.refund > 0) {
-    if (demoMode) refundStatus = 'demo_simulated';
-    else if (!process.env.MIDTRANS_SERVER_KEY || booking.paymentStatus !== 'paid') refundStatus = 'manual_required';
-    else refundStatus = 'processing';
-  }
+  const refundStatus = quote.refund > 0 ? 'manual_required' : 'not_required';
 
   const approved = db.prepare(`
     UPDATE bookings SET early_checkout_status='approved',early_checkout_decided_at=?,
@@ -82,36 +74,14 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ c
     return NextResponse.json({ error: 'Status booking berubah. Muat ulang lalu periksa kembali.' }, { status: 409 });
   }
 
-  if (refundStatus === 'processing') {
-    try {
-      const provider = await getMidtransStatus(booking.orderId ?? booking.code);
-      if (provider.transaction_status === 'settlement' || provider.transaction_status === 'capture') {
-        await requestMidtransRefund(booking.orderId ?? booking.code, quote.refund, `early-${booking.code}`, 'Checkout lebih awal dari tanggal booking');
-        refundStatus = 'refund_requested';
-      } else {
-        refundStatus = 'manual_required';
-      }
-    } catch {
-      refundStatus = 'manual_required';
-    }
-    db.prepare(`UPDATE bookings SET early_checkout_refund_status=? WHERE code=? AND early_checkout_status='approved' AND early_checkout_refund_status='processing'`)
-      .run(refundStatus, booking.code);
-  }
-
-  const message = refundStatus === 'refund_requested'
-    ? 'Checkout lebih awal disetujui dan permintaan refund sudah dikirim ke Midtrans.'
-    : refundStatus === 'demo_simulated'
-      ? 'Checkout lebih awal disetujui. Refund hanya simulasi; tidak ada dana nyata yang diproses.'
-      : refundStatus === 'manual_required'
-        ? 'Checkout lebih awal disetujui. Refund perlu diproses manual karena pembayaran tidak dapat direfund otomatis.'
-        : 'Checkout lebih awal disetujui. Tidak ada refund yang perlu diproses.';
-
   return NextResponse.json({
     ok: true,
     status: 'approved',
     refundStatus,
     refund: quote.refund,
     fee: quote.fee,
-    message,
+    message: refundStatus === 'manual_required'
+      ? 'Checkout lebih awal disetujui. Refund akan diproses manual oleh hotel.'
+      : 'Checkout lebih awal disetujui. Tidak ada refund yang perlu diproses.',
   });
 }

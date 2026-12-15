@@ -33,8 +33,7 @@ const earlyCheckoutLabels: Record<string, string> = {
 function refundStatusLabel(value: string | null) {
   if (!value) return 'Belum diproses';
   if (value === 'not_required') return 'Tidak ada refund';
-  if (value === 'demo_simulated') return 'Simulasi, tidak ada dana nyata';
-  if (value === 'refund_requested') return 'Permintaan refund sudah dikirim ke Midtrans';
+  if (value === 'refund_requested') return 'Permintaan refund tercatat dan menunggu proses hotel';
   if (value === 'manual_required') return 'Refund akan diproses manual oleh hotel';
   if (value === 'processing') return 'Refund sedang diproses';
   return value;
@@ -50,21 +49,18 @@ export default function BookingResultPage() {
   const [earlyMessage, setEarlyMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [earlyBusy, setEarlyBusy] = useState(false);
-  const [demoMode, setDemoMode] = useState(false);
 
   async function refresh(bookingCode: string) {
     const response = await fetch(`/api/bookings/${encodeURIComponent(bookingCode)}`, { cache: 'no-store' });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error ?? 'Status booking gagal dimuat.');
-    const simulated = new URLSearchParams(window.location.search).get('demo') === 'true';
-    setBooking({ ...data.booking, paymentStatus: simulated ? `${data.booking.paymentStatus} (simulasi)` : data.booking.paymentStatus });
+    setBooking(data.booking);
   }
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const bookingCode = params.get('code')?.trim() ?? '';
     setCode(bookingCode);
-    setDemoMode(params.get('demo') === 'true');
     if (!bookingCode) return;
     void refresh(bookingCode).catch((error) => setMessage(error instanceof Error ? error.message : 'Status booking gagal dimuat.'));
   }, []);
@@ -98,7 +94,7 @@ export default function BookingResultPage() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? 'Pembatalan gagal diproses.');
-      setMessage(demoMode ? `${data.message} Mode simulasi: tidak ada dana nyata.` : data.message);
+      setMessage(data.message);
       await refresh(booking.code);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Pembatalan gagal diproses.');
@@ -120,7 +116,7 @@ export default function BookingResultPage() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? 'Permintaan checkout lebih awal gagal dikirim.');
-      setEarlyMessage(demoMode ? `${data.message} Refund akan disimulasikan tanpa dana nyata.` : data.message);
+      setEarlyMessage(data.message);
       await refresh(booking.code);
     } catch (error) {
       setEarlyMessage(error instanceof Error ? error.message : 'Permintaan checkout lebih awal gagal dikirim.');
@@ -160,14 +156,17 @@ export default function BookingResultPage() {
               <strong>Status pembayaran: {booking.paymentStatus}</strong>
               <p style={{ marginBottom: 0 }}>
                 {booking.status === 'confirmed'
-                  ? 'Pembayaran terverifikasi dan booking Anda dikonfirmasi.'
+                  ? 'Pembayaran sudah diterima dan booking Anda dikonfirmasi.'
                   : booking.status === 'pending'
-                    ? 'Menunggu konfirmasi pembayaran dari Midtrans. Halaman ini memperbarui status otomatis.'
+                    ? 'Pembayaran belum diterima. Selesaikan pembayaran melalui QRIS atau transfer bank.'
                     : 'Status booking: ' + booking.status + '.'}
-                {booking.refundStatus === 'demo_no_refund'
-                  ? ' Pembatalan simulasi selesai; tidak ada dana yang diproses.'
-                  : booking.refundStatus ? ` Status refund: ${booking.refundStatus}.` : ''}
+                {booking.refundStatus ? ` Status refund: ${refundStatusLabel(booking.refundStatus)}.` : ''}
               </p>
+              {booking.status === 'pending' && booking.paymentStatus === 'pending' && (
+                <a href={`/payment?code=${encodeURIComponent(booking.code)}`} style={{ display: 'inline-block', marginTop: 14, padding: '11px 18px', background: '#295c45', color: '#fff', textDecoration: 'none', fontSize: 14, fontWeight: 700 }}>
+                  Lanjutkan pembayaran →
+                </a>
+              )}
             </div>
 
             {booking.earlyCheckoutStatus && booking.earlyCheckoutDate && (

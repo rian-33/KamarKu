@@ -16,5 +16,5 @@ export function GET(request: NextRequest) {
   if (!validDate(checkIn) || !validDate(checkOut) || checkOut <= checkIn || checkIn < hotelToday()) {
     return NextResponse.json({ error: 'Tanggal check-in dan check-out tidak valid.' }, { status: 400 });
   }
-  return NextResponse.json({ rooms: availability(checkIn, checkOut) });
+  return NextResponse.json({ rooms: availability(checkIn, checkOut) }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
 }

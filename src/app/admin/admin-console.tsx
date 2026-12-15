@@ -50,6 +50,13 @@ const currency = (value: number) =>
     currency: 'IDR',
     maximumFractionDigits: 0,
   }).format(value);
+function hotelCurrentDate() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Makassar', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
 const mealNames: Record<Schedule['mealType'], string> = {
   BREAKFAST: 'Sarapan',
   LUNCH: 'Makan siang',
@@ -72,6 +79,7 @@ export default function AdminConsole() {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [pendingBookingAction, setPendingBookingAction] = useState<{ code: string; status: 'confirmed' | 'cancelled' | 'completed' } | null>(null);
   const [bookingSearch, setBookingSearch] = useState('');
   const [bookingStatusFilter, setBookingStatusFilter] = useState('all');
   const [schedules, setSchedules] = useState<Schedule[]>([]);
@@ -129,22 +137,27 @@ export default function AdminConsole() {
     booking: Booking,
     status: 'confirmed' | 'cancelled' | 'completed',
   ) {
+    if (pendingBookingAction) return;
     if (
       status === 'cancelled' &&
       !window.confirm(`Batalkan booking ${booking.code} atas nama ${booking.name}?`)
     ) {
       return;
     }
+    setPendingBookingAction({ code: booking.code, status });
     try {
       await json(`/api/admin/bookings?code=${encodeURIComponent(booking.code)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),
       });
-      await refreshAll();
+      const data = await json('/api/admin/bookings');
+      setBookings(data.bookings);
       setMessage(`Status ${booking.code} diperbarui.`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Status booking gagal diubah.');
+    } finally {
+      setPendingBookingAction(null);
     }
   }
   async function decideEarlyCheckout(booking: Booking, action: 'approve' | 'reject') {
@@ -391,6 +404,7 @@ export default function AdminConsole() {
                 <BookingTable
                   bookings={bookings.slice(0, 6)}
                   onStatus={setBookingStatus}
+                  pendingAction={pendingBookingAction}
                   onEarlyCheckout={decideEarlyCheckout}
                 />
               </section>
@@ -438,6 +452,7 @@ export default function AdminConsole() {
                   bookings={filteredBookings}
                   emptyMessage={bookings.length ? 'Tidak ada hasil untuk filter ini.' : 'Belum ada pemesanan.'}
                   onStatus={setBookingStatus}
+                  pendingAction={pendingBookingAction}
                   onEarlyCheckout={decideEarlyCheckout}
                 />
               </section>
@@ -804,11 +819,13 @@ export default function AdminConsole() {
 function BookingTable({
   bookings,
   onStatus,
+  pendingAction,
   onEarlyCheckout,
   emptyMessage = 'Belum ada pemesanan.',
 }: {
   bookings: Booking[];
   onStatus: (booking: Booking, status: 'confirmed' | 'cancelled' | 'completed') => void;
+  pendingAction: { code: string; status: 'confirmed' | 'cancelled' | 'completed' } | null;
   onEarlyCheckout: (booking: Booking, action: 'approve' | 'reject') => void;
   emptyMessage?: string;
 }) {
@@ -853,13 +870,23 @@ function BookingTable({
                 </>
               )}
               {['pending', 'confirmed'].includes(booking.status) && booking.earlyCheckoutStatus !== 'approved' && (
-                <button onClick={() => onStatus(booking, 'cancelled')}>Batalkan</button>
+                <button
+                  type="button"
+                  disabled={pendingAction !== null}
+                  onClick={() => onStatus(booking, 'cancelled')}
+                >
+                  {pendingAction?.code === booking.code && pendingAction.status === 'cancelled' ? 'Membatalkan…' : 'Batalkan'}
+                </button>
               )}
-              {booking.status === 'confirmed' &&
-                booking.checkOut <=
-                  new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Makassar' }) && (
-                  <button onClick={() => onStatus(booking, 'completed')}>Selesaikan</button>
-                )}
+              {booking.status === 'confirmed' && booking.checkOut <= hotelCurrentDate() && (
+                <button
+                  type="button"
+                  disabled={pendingAction !== null}
+                  onClick={() => onStatus(booking, 'completed')}
+                >
+                  {pendingAction?.code === booking.code && pendingAction.status === 'completed' ? 'Menyelesaikan…' : 'Selesaikan'}
+                </button>
+              )}
             </div>
           </article>
         ))
