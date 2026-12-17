@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { hotelToday } from '@/lib/date';
 import { HotelIcon, type HotelIconName } from '@/components/hotel-icon';
+import { CasaSol } from '@/components/ui/casa-sol';
 
 type Tab = 'beranda' | 'kamar' | 'fasilitas' | 'makan' | 'tentang';
 type Room = { id: string; name: string; description: string; price: number; capacity: number; stock: number; image: string; amenities: string[] };
@@ -291,7 +292,7 @@ export default function HomePage() {
     <main>
       {notice && <div className="toast" role="status"><span>{notice}</span><button aria-label="Tutup" onClick={() => setNotice('')}>×</button></div>}
       {tab === 'beranda' && <>
-        <section className="hero"><div className="hero-image"/><div className="hero-content"><span className="eyebrow eyebrow-light">SEBUAH JEDA YANG BERARTI</span><h1>Temukan tenang,<br/><em>rasakan rumah.</em></h1><p>Ruang hangat di tengah alam, dirancang untuk membuat setiap momen terasa lebih dekat.</p><button className="button button-gold" onClick={showRooms}>Temukan kamar <span>↗</span></button><div className="hero-note"><span>Jelajahi kamar, fasilitas, dan jam makan KamarKu.</span></div></div><div className="hero-caption">UBUD, BALI</div></section>
+        <CasaSol title="Temukan tenang," accent="rasakan rumah." location="Ubud, Bali" onExploreRooms={showRooms} />
         <section className="intro container"><div><span className="eyebrow">SELAMAT DATANG DI KAMARKU</span><h2>Lebih dari sekadar<br/><em>tempat menginap.</em></h2></div><p>Di sini, hari dimulai dengan udara segar dan berakhir dengan cerita yang ingin dikenang. Nikmati keramahan tulus, ruang yang menenangkan, dan cita rasa lokal.</p></section>
         <section className="quick-grid container">{[{ title: 'Kamar & Suite', text: 'Ruang istirahat pilihan untuk setiap perjalanan.', image: initialRooms[1].image, to: 'kamar' as Tab, number: '01' }, { title: 'Fasilitas', text: 'Temukan cara baru untuk bersantai dan beraktivitas.', image: 'https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=900&q=80', to: 'fasilitas' as Tab, number: '02' }, { title: 'Rasa & Cerita', text: 'Menu musiman yang diracik dari bahan setempat.', image: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80', to: 'makan' as Tab, number: '03' }].map((card) => <button className="quick-card" key={card.title} onClick={() => navigateTab(card.to)}><div className="quick-photo" style={{ backgroundImage: `url(${card.image})` }}><span>{card.number}</span><b><HotelIcon name="arrow-up-right" size={18}/></b></div><h3>{card.title}</h3><p>{card.text}</p></button>)}</section>
         <section className="quote-band"><div className="quote-inner"><span className="eyebrow eyebrow-light">MENGAPA KAMARKU</span><h2>“Keramahan yang terasa,<br/><em>kenangan yang tinggal.”</em></h2><div className="benefit-row"><span>01 <b>Ruang yang menenangkan</b></span><span>02 <b>Rasa lokal yang autentik</b></span><span>03 <b>Pelayanan penuh perhatian</b></span></div></div></section>

@@ -546,3 +546,93 @@ Pembatalan tamu dapat diajukan sampai dua jam sebelum waktu check-in pukul 14.00
 | **Kode booking** | Kode unik yang dihasilkan sistem untuk identifikasi booking tamu |
 | **MVP** | Minimum Viable Product — fitur paling inti agar produk layak diluncurkan |
 | **MVC** | Model–View–Controller — pola pemisahan data, tampilan, dan logika permintaan |
+
+---
+
+## 15. Adendum — Kondisi Implementasi Terkini
+
+**Tanggal pembaruan:** 17 Desember 2026  
+**Versi dokumen:** 1.1  
+**Status:** Revisi berdasarkan implementasi aplikasi pada repositori. Adendum ini menjadi acuan untuk bagian yang berbeda dari rancangan awal di atas. Fitur yang disebut tersedia di sini adalah fitur yang tampak pada kode saat pembaruan; konten hotel bawaan masih berupa data contoh.
+
+### 15.1 Ringkasan Produk Saat Ini
+
+Aplikasi KamarKu menyediakan satu situs publik dengan panel beranda, kamar, fasilitas, jam makan, dan tentang. Tamu dapat mencari ketersediaan berdasarkan tanggal dan jumlah tamu, membuat booking, memilih metode pembayaran QRIS atau transfer bank pada halaman pembayaran, melihat status booking, mengajukan pembatalan, dan meminta checkout lebih awal. Admin masuk melalui area terpisah dan mengelola data serta status booking.
+
+### 15.2 Perubahan Alur Booking dan Pembayaran
+
+1. Tamu memilih kamar, tanggal check-in/check-out, jumlah tamu, lalu memasukkan nama, nomor telepon, dan email.
+2. Server memvalidasi tanggal, kapasitas kamar, serta ketersediaan ulang di dalam transaksi SQLite. Jumlah malam dikalikan harga kamar per malam untuk memperoleh total.
+3. Booking dibuat dengan status booking `pending` dan status pembayaran `pending`, lalu tamu diarahkan ke halaman pembayaran.
+4. Tamu memilih QRIS atau transfer bank. Halaman menampilkan detail pembayaran contoh dan batas pembayaran 30 menit.
+5. Tombol “Saya sudah bayar” mengirim konfirmasi ke aplikasi dan mengubah status pembayaran. Mekanisme ini masih simulasi: tidak ada gateway yang terhubung, bukti transfer tidak diverifikasi oleh penyedia, dan tidak ada dana nyata yang diproses.
+6. Booking kedaluwarsa jika belum dibayar sampai batas waktu. Booking yang sudah dibayar tetap menunggu konfirmasi admin sebelum status booking menjadi terkonfirmasi.
+7. Kode booking dipakai untuk melihat status dan ringkasan reservasi. Endpoint publik tidak menyertakan data identitas sensitif.
+
+**Kriteria penerimaan yang diperbarui:** pembayaran sungguhan dan konfirmasi otomatis dari penyedia pembayaran belum tersedia. Integrasi gateway dan verifikasi notifikasi server-side menjadi prasyarat sebelum menerima pembayaran nyata.
+
+### 15.3 Perubahan Pembatalan dan Checkout Lebih Awal
+
+- Tamu dapat mengajukan pembatalan melalui halaman hasil/status booking sesuai batas kebijakan yang ditampilkan kepada tamu. Pembatalan/refund perlu dibedakan berdasarkan status pembayaran; implementasi pembayaran sekarang belum memproses refund melalui penyedia.
+- Tamu dapat meminta checkout lebih awal untuk booking yang memenuhi ketentuan sistem. Permintaan memiliki status dan dapat disetujui atau ditolak admin.
+- Saat checkout lebih awal disetujui, sistem menyimpan tanggal checkout yang diperbarui serta nilai refund dan biaya yang dihitung untuk permintaan tersebut. Penyelesaian refund tetap merupakan tindak lanjut operasional; tidak ada gateway pembayaran yang mengirim dana secara otomatis.
+- Admin dapat memproses keputusan checkout lebih awal, mengonfirmasi booking yang sudah dibayar, membatalkan booking, dan menyelesaikan booking yang telah melewati tanggal checkout.
+
+### 15.4 Pencarian dan Ketersediaan Kamar
+
+- Pencarian kamar menggunakan tanggal check-in/check-out dan jumlah tamu. Hasil menampilkan tipe kamar yang sesuai dan jumlah unit tersedia.
+- Ketersediaan dihitung dari stok tipe kamar dikurangi booking berstatus `pending` atau `confirmed` yang bertumpang-tindih dengan rentang tanggal. Booking menunggu pembayaran ikut menahan stok sampai dibayar atau kedaluwarsa.
+- Pembuatan booking memeriksa ulang ketersediaan dalam transaksi database untuk mengurangi risiko dua booking mengambil unit terakhir.
+- Pencarian nama kamar tersedia pada antarmuka kamar. Detail harga, kapasitas, deskripsi, gambar, dan fasilitas kamar berasal dari data kamar.
+
+### 15.5 Kemampuan Admin yang Tersedia
+
+- Login admin memakai email dan hash password bcrypt dari environment serta cookie sesi HttpOnly bertanda tangan.
+- Panel admin dapat melihat dan memproses booking, termasuk status pembayaran, pembatalan, konfirmasi, penyelesaian, dan permintaan checkout lebih awal.
+- Admin dapat menambah dan mengelola tipe kamar beserta harga, kapasitas, stok, deskripsi, gambar, dan fasilitasnya.
+- Admin dapat menambah serta mengubah fasilitas hotel, mengelola jam makan, dan mengelola menu per tanggal.
+- Ringkasan okupansi yang direncanakan pada US-12 belum dinyatakan tersedia sebagai dashboard analitik tersendiri.
+
+### 15.6 Data Identitas dan Privasi
+
+Implementasi saat ini menyimpan nama, nomor telepon, dan email tamu untuk booking. Nomor dan foto KTP tidak menjadi bagian dari formulir booking aktif. Karena itu, persyaratan KTP, persetujuan pemrosesan KTP, enkripsi KTP, endpoint pembukaan KTP, dan penghapusan KTP pada rancangan awal belum merupakan alur yang dapat digunakan tamu. Persyaratan tersebut perlu dianggap sebagai rancangan lama sampai fitur itu dibangun dan ditinjau kembali.
+
+### 15.7 Arsitektur dan Batasan Implementasi
+
+- Runtime menggunakan Next.js App Router, Route Handlers, React, dan CSS aplikasi.
+- Data aplikasi dibaca dan ditulis memakai SQLite melalui modul `node:sqlite`; transaksi dipakai saat booking dibuat. File database harus berada pada penyimpanan persisten dan aplikasi dijalankan pada satu host/proses Node.
+- `prisma/schema.prisma` masih berupa rancangan skema dan tidak dipakai oleh route aplikasi sebagai database runtime.
+- Validasi payload API menggunakan Zod. Autentikasi admin memakai helper sesi khusus; NextAuth.js dan middleware admin dari rancangan awal tidak digunakan.
+- Tampilan publik, profil hotel, serta beberapa fasilitas/menu awal menggunakan konten contoh. Data operasional perlu diverifikasi dan diganti sebelum situs dipakai hotel sungguhan.
+- Sistem saat ini tidak sesuai untuk deployment serverless atau multi-instance dengan file SQLite lokal. Migrasi ke database terkelola dan strategi migrasi skema diperlukan sebelum pola deployment tersebut.
+
+### 15.8 Peta API yang Terimplementasi
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | `/api/availability?checkIn=&checkOut=` | Daftar kamar dan ketersediaan pada rentang tanggal |
+| GET | `/api/facilities` | Daftar fasilitas |
+| GET | `/api/meals?date=` | Jadwal dan menu untuk tanggal tertentu |
+| POST | `/api/bookings` | Membuat booking menunggu pembayaran |
+| GET | `/api/bookings/:code` | Ringkasan/status booking publik |
+| POST | `/api/bookings/:code/pay` | Simulasi konfirmasi pembayaran |
+| POST | `/api/bookings/:code/cancel` | Permintaan pembatalan booking |
+| POST | `/api/bookings/:code/early-checkout` | Permintaan checkout lebih awal |
+| GET/POST | `/api/admin/rooms` | Melihat dan menambah tipe kamar (admin) |
+| GET/POST | `/api/admin/facilities` | Melihat dan mengelola fasilitas (admin) |
+| GET/POST | `/api/admin/meals` | Melihat dan mengelola jadwal/menu (admin) |
+| GET/PATCH | `/api/admin/bookings` | Melihat booking dan memperbarui status (admin) |
+| POST | `/api/admin/bookings/:code/early-checkout` | Menyetujui atau menolak permintaan checkout awal |
+
+Endpoint Midtrans dan endpoint detail tipe kamar pada tabel rancangan awal belum tersedia sebagai kemampuan aktif.
+
+### 15.9 Backlog dan Prasyarat Peluncuran
+
+1. Integrasikan gateway pembayaran sungguhan dan verifikasi callback/notifikasi di server.
+2. Tentukan serta terapkan proses refund nyata untuk pembatalan dan checkout lebih awal.
+3. Pastikan kebijakan pembatalan, batas pembayaran, jam check-in/check-out, dan aturan checkout lebih awal sesuai kebijakan hotel.
+4. Putuskan apakah verifikasi KTP memang diperlukan; jika ya, implementasikan persetujuan, enkripsi, akses terbatas, retensi, dan penghapusan sesuai kebijakan privasi.
+5. Siapkan database terkelola bila akan menggunakan deployment multi-instance/serverless; sediakan proses terjadwal untuk pekerjaan pemeliharaan yang memerlukan ketepatan waktu.
+6. Ganti informasi hotel, alamat, kontak, foto, harga, menu, dan rekening/QRIS contoh dengan data resmi yang telah diverifikasi.
+7. Tambahkan rate limiting, pencatatan operasional, dan pipeline CI sebelum peluncuran publik.
+
