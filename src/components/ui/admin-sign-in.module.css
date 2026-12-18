@@ -65,24 +65,35 @@
 .intro p { max-width: 410px; color: #e3e8df; font-size: 15px; line-height: 1.8; }
 .secureNote { display: inline-flex; align-items: center; gap: 9px; margin-top: 24px; color: #d7dcca; font-size: 12px; }
 .secureNote svg { width: 17px; height: 17px; fill: none; stroke: #ddc771; stroke-width: 1.6; }
-.card { position: relative; padding: 38px; border: 1px solid rgb(226 217 184 / 70%); border-radius: 14px; background: #fbfaf6; color: #1b3a2f; box-shadow: 0 28px 90px rgb(4 20 14 / 35%); animation: rise .65s both; }
+/* From Uiverse.io by 0xnihilism - https://uiverse.io/0xnihilism/nasty-husky-13
+MIT License, Copyright (c) 0xnihilism (0xNihilist ) */
+.card { position: relative; top: -24px; padding: 38px; border: 4px solid #1b3a2f; border-radius: 0; background: #fbfaf6; color: #1b3a2f; box-shadow: 12px 12px 0 #c9a227; transition: transform .3s,box-shadow .3s; animation: rise .65s both; }
+.card:hover { transform: translate(-5px,-5px); box-shadow: 17px 17px 0 #c9a227; }
 .cardEyebrow { color: #64836a; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; }
-.formTitle { margin: 9px 0 6px; font: 500 32px/1.2 Georgia,'Times New Roman',serif; letter-spacing: -.7px; color: #1b3a2f; }
+.formTitle { position: relative; display: block; width: fit-content; max-width: 100%; overflow: hidden; margin: 9px 0 6px; font: 900 32px/1.2 Georgia,'Times New Roman',serif; letter-spacing: -.7px; color: #1b3a2f; text-transform: uppercase; }
+.formTitle::after { content: ""; position: absolute; bottom: 0; left: 0; width: 90%; height: 3px; background: #c9a227; transform: translateX(-100%); transition: transform .3s; }
+.card:hover .formTitle::after { transform: translateX(0); }
 .formLead { margin: 0 0 24px; color: #667168; font-size: 13px; }
 .form { display: grid; gap: 16px; }
 .fieldLabel { display: grid; gap: 7px; color: #355b45; font-size: 12px; font-weight: 650; }
-.inputWrap { display: flex; align-items: center; gap: 11px; min-height: 48px; padding: 0 13px; border: 1px solid #dce2d9; border-radius: 7px; background: #fff; transition: border-color .18s,box-shadow .18s; }
+.inputWrap { display: flex; align-items: center; gap: 11px; min-height: 48px; padding: 0 13px; border: 2px solid #1b3a2f; border-radius: 0; background: #fff; transition: border-color .18s,box-shadow .18s; }
 .inputWrap:focus-within { border-color: #4a7c59; box-shadow: 0 0 0 3px rgb(74 124 89 / 13%); }
 .inputIcon { width: 18px; height: 18px; flex: none; fill: none; stroke: #729078; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
-.inputWrap input { min-width: 0; width: 100%; height: 44px; border: 0; outline: 0; background: transparent; color: #1b3a2f; font: inherit; font-size: 14px; }
+.inputWrap input { min-width: 0; width: 100%; height: 44px; border: 0; outline: 0; background: transparent; color: #1b3a2f; font: inherit; font-size: 14px; transition: transform .3s,background-color .3s,color .3s; }
+.inputWrap input:focus { transform: scale(1.025); background: #1b3a2f; color: #fff; }
 .inputWrap input::placeholder { color: #a0aaa0; }
 .inputWrap input:focus-visible { outline: none; }
 .passwordToggle { display: grid; width: 32px; height: 34px; flex: none; place-items: center; border: 0; border-radius: 5px; background: transparent; color: #64836a; cursor: pointer; }
 .passwordToggle:hover { background: #f0f4ee; }
 .passwordToggle:focus-visible,.submit:focus-visible,.back:focus-visible { outline: 3px solid #c9a227; outline-offset: 3px; }
 .error { margin: 0; padding: 10px 12px; border: 1px solid #e8c9c2; border-radius: 6px; background: #fff4f1; color: #9e3528; font-size: 12px; }
-.submit { display: flex; width: 100%; min-height: 49px; align-items: center; justify-content: center; gap: 12px; margin-top: 3px; border: 0; border-radius: 7px; background: #2d5a45; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .18s,transform .18s; }
-.submit:hover:not(:disabled) { background: #1b3a2f; transform: translateY(-1px); }
+.submit { position: relative; display: flex; width: 100%; min-height: 49px; align-items: center; justify-content: center; gap: 12px; overflow: hidden; margin-top: 3px; border: 2px solid #1b3a2f; border-radius: 4px; background: #c9a227; color: #1b3a2f; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 4px 4px 0 #1b3a2f; transition: transform .16s,box-shadow .16s; }
+.submit::before { content: "Lanjutkan"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #c9a227; color: #1b3a2f; transform: translateY(100%); transition: transform .3s; }
+.submit:hover:not(:disabled) { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 #1b3a2f; }
+.submit:hover:not(:disabled)::before { transform: translateY(0); }
+.submit:active:not(:disabled) { transform: translate(4px,4px); box-shadow: 0 0 0 #1b3a2f; }
+.submitLabel,.submit svg { position: relative; }
+.submit:hover:not(:disabled) .submitLabel,.submit:hover:not(:disabled) svg { opacity: 0; }
 .submit:disabled { cursor: wait; opacity: .68; }
 .submit svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .notice { display: flex; gap: 9px; margin: 20px 0 0; padding-top: 16px; border-top: 1px solid #e9ece6; color: #778178; font-size: 11px; line-height: 1.6; }
@@ -99,7 +110,7 @@
   .intro h1 { font-size: clamp(39px,9vw,56px); margin: 12px 0; }
   .intro p { margin: 0; max-width: 460px; font-size: 13px; }
   .secureNote { margin-top: 12px; }
-  .card { padding: 30px; }
+  .card { top: -12px; padding: 30px; }
   .rings { width: 110vw; left: -35vw; top: 32%; }
 }
 @media (max-width: 480px) {
@@ -110,11 +121,12 @@
   .back { font-size: 11px; }
   .layout { padding: 10px 0 26px; gap: 10px; }
   .intro h1 { font-size: 40px; }
-  .card { padding: 24px 20px; border-radius: 11px; }
+  .card { top: -8px; padding: 24px 20px; border-radius: 11px; }
   .formTitle { font-size: 29px; }
   .footer { font-size: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .arc,.wave,.waveAlt,.card { animation: none; }
-  .back,.inputWrap,.submit { transition: none; }
+  .back,.inputWrap,.submit,.formTitle::after,.submit::before { transition: none; }
+  .card { transition: none; }
 }

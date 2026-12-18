@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AdminSignInShell } from "@/components/ui/admin-sign-in";
 import styles from "@/components/ui/admin-sign-in.module.css";
@@ -88,7 +87,9 @@ export default function AdminLoginPage() {
 
             {error && <p className={styles.error} role="alert">{error}</p>}
             <button className={styles.submit} type="submit" disabled={loading}>
+              <span className={styles.submitLabel}>
               {loading ? "Memeriksa..." : "Masuk ke dashboard"}
+              </span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
             </button>
           </form>

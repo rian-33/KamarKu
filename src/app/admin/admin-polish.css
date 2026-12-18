@@ -162,6 +162,91 @@
   border-radius: 8px;
 }
 
+/* Offset-shadow action buttons, using Hotelku's forest green and gold palette. */
+.admin-primary,
+.admin-submit {
+  border: 2px solid #1b3a2f;
+  border-radius: 4px;
+  background: #c9a227;
+  color: #1b3a2f;
+  font-weight: 700;
+  box-shadow: 4px 4px 0 #1b3a2f;
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.admin-primary:hover:not(:disabled),
+.admin-submit:hover:not(:disabled) {
+  background: #f5ebcb;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #1b3a2f;
+}
+
+.admin-primary:active:not(:disabled),
+.admin-submit:active:not(:disabled) {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 #1b3a2f;
+}
+
+.admin-secondary,
+.admin-danger,
+.admin-row-actions button,
+.admin-list-row button,
+.admin-refresh,
+.admin-panel-heading > button {
+  border: 2px solid #1b3a2f;
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 #1b3a2f;
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.admin-secondary,
+.admin-row-actions button,
+.admin-list-row button,
+.admin-refresh,
+.admin-panel-heading > button {
+  background: #fff;
+  color: #1b3a2f;
+}
+
+.admin-danger {
+  background: #fff4f1;
+  color: #9e3528;
+  border-color: #1b3a2f;
+}
+
+.admin-secondary:hover:not(:disabled),
+.admin-danger:hover:not(:disabled),
+.admin-row-actions button:hover:not(:disabled),
+.admin-list-row button:hover:not(:disabled),
+.admin-refresh:hover:not(:disabled),
+.admin-panel-heading > button:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #1b3a2f;
+}
+
+.admin-secondary:active:not(:disabled),
+.admin-danger:active:not(:disabled),
+.admin-row-actions button:active:not(:disabled),
+.admin-list-row button:active:not(:disabled),
+.admin-refresh:active:not(:disabled),
+.admin-panel-heading > button:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 #1b3a2f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-primary,
+  .admin-submit,
+  .admin-secondary,
+  .admin-danger,
+  .admin-row-actions button,
+  .admin-list-row button,
+  .admin-refresh,
+  .admin-panel-heading > button {
+    transition: none;
+  }
+}
+
 @media (max-width: 900px) {
   .admin-booking-row {
     grid-template-columns: minmax(0, 1fr) auto;
