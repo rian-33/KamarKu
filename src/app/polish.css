@@ -693,6 +693,36 @@ main[style*='min-height'] > section > p[style*='font-size'] {
   }
 }
 
+/* Keep button labels readable against the final Hotelku button backgrounds. */
+.button {
+  color: #fff;
+}
+
+.button:hover {
+  color: #fff;
+}
+
+.button-gold,
+.button-gold:hover {
+  color: var(--primary-900);
+  background: var(--accent-500);
+}
+
+.button-gold:hover {
+  background: var(--accent-100);
+}
+
+.button-outline,
+.button-outline:hover {
+  border-color: var(--primary-900);
+  background: #fff;
+  color: var(--primary-900);
+}
+
+.button-outline:hover {
+  background: var(--primary-50);
+}
+
 @media (max-width: 620px) {
   .hero h1 {
     font-size: clamp(54px, 15vw, 74px);
@@ -967,7 +997,12 @@ select {
   position: relative;
 }
 
-.meal-date,
+.meal-date {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--surface-shadow);
+}
+
 .lookup {
   border: 1px solid var(--primary-100);
   border-radius: 3px;
@@ -1371,6 +1406,37 @@ select {
   padding: 10px 12px;
 }
 
+.ukc-raised-fields {
+  --uk-ink: var(--neutral-900);
+  --uk-paper: var(--neutral-0);
+  --uk-surface: var(--neutral-0);
+  --uk-line: var(--line);
+  --uk-radius-lg: 8px;
+  --uk-shadow-float: var(--surface-shadow);
+  display: contents;
+  color: var(--uk-ink);
+  font-family: var(--font-body, 'DM Sans', Arial, sans-serif);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.search-panel .ukc-raised-control {
+  box-shadow: var(--uk-shadow-float, 0 1px 2px rgba(0, 0, 0, 0.08));
+  border-color: var(--uk-line);
+  border-radius: var(--uk-radius-lg);
+  background: var(--uk-surface);
+  color: var(--uk-ink);
+  padding: 10px 16px;
+}
+
+.meal-date input {
+  box-shadow: var(--surface-shadow);
+  border-color: var(--line);
+  border-radius: 8px;
+  background: var(--neutral-0);
+  padding: 10px 16px;
+}
+
 .category-chip {
   border-radius: 999px;
 }
@@ -1446,5 +1512,446 @@ select {
 
   .footer-main {
     gap: 24px 18px;
+  }
+}
+
+/* Scoped shortcut treatment for the room search submit action. */
+.room-search-btn {
+  display: inline-flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 10px 8px 12px;
+  border: 1px solid var(--primary-900);
+  border-radius: 8px;
+  background: var(--primary-900);
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .18s ease, transform .18s ease;
+}
+
+.room-search-btn:hover:not(:disabled) {
+  background: var(--primary-700);
+  color: #fff;
+}
+
+.room-search-btn:active:not(:disabled) { transform: translateY(1px); }
+
+.room-search-btn:disabled {
+  cursor: wait;
+  opacity: .88;
+}
+
+.room-search-btn kbd {
+  padding: 2px 6px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  color: currentColor;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.3;
+  opacity: .8;
+}
+
+.room-search-btn .search-spinner-track { stroke: rgb(255 255 255 / 35%); }
+.room-search-btn .search-spinner-progress { stroke: #fff; }
+
+@media (max-width: 900px) {
+  .search-panel > .room-search-btn { grid-column: 1 / -1; }
+}
+
+@media (max-width: 620px) {
+  .search-panel > .room-search-btn { grid-column: auto; }
+}
+
+/* Booking lookup styled as a Hotelku room tag, adapted from the supplied tag component. */
+.booking-lookup-tag {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 8px 10px 8px 36px;
+}
+
+.booking-lookup-tag::before,
+.booking-lookup-tag::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+  clip-path: polygon(18px 0, 100% 0, 100% 100%, 18px 100%, 0 50%);
+  background: color-mix(in srgb, var(--primary-900) 35%, white);
+}
+
+.booking-lookup-tag::after {
+  inset: 1.5px;
+  background: #fffefa;
+}
+
+.booking-tag-hole {
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  width: 9px;
+  height: 9px;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: #f5f3ec;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--primary-900) 35%, white);
+}
+
+.booking-tag-string {
+  position: absolute;
+  top: 50%;
+  left: -8px;
+  translate: 0 -78%;
+  color: var(--primary-500);
+}
+
+.booking-lookup-tag input {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--primary-900);
+}
+
+.booking-lookup-tag:focus-within::before {
+  background: var(--accent-500);
+}
+
+.booking-lookup-tag:focus-within .booking-tag-hole {
+  box-shadow: inset 0 0 0 1.5px var(--accent-500);
+}
+
+.booking-lookup-tag .button {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  min-height: 44px;
+  border: 1px solid var(--primary-900);
+  border-radius: 6px;
+  background: var(--primary-900);
+  color: #fff;
+  box-shadow: none;
+  padding: 9px 14px;
+  font-size: 14px;
+}
+
+.booking-lookup-tag .button:hover {
+  background: var(--primary-700);
+  color: #fff;
+  transform: none;
+}
+
+/* Room booking modal layout for the perforated ticket card summary. */
+.booking-modal.booking-modal-ticket {
+  width: min(860px, 100%);
+  padding: 36px;
+}
+
+.booking-modal-grid {
+  display: grid;
+  grid-template-columns: minmax(290px, 340px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+}
+
+.booking-ticket-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.booking-ticket-note {
+  max-width: 300px;
+  color: var(--neutral-600);
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.booking-form-column {
+  min-width: 0;
+}
+
+.booking-form-column h2 {
+  margin: 8px 0 18px;
+}
+
+@media (max-width: 780px) {
+  .booking-modal.booking-modal-ticket {
+    width: min(520px, 100%);
+    padding: 30px 22px;
+  }
+
+  .booking-modal-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .booking-ticket-column {
+    order: 0;
+  }
+
+  .booking-form-column {
+    order: 1;
+  }
+}
+
+/* Give brutalist room card offset shadows breathing room in the grid. */
+.room-grid {
+  gap: 32px;
+  padding-bottom: 12px;
+}
+
+/* Give brutalist meal card offset shadows breathing room in the grid. */
+.meal-grid {
+  gap: 32px;
+  padding-bottom: 18px;
+}
+
+/* Give brutalist facility card offset shadows breathing room in the grid. */
+.facility-grid {
+  gap: 32px;
+  padding-bottom: 12px;
+}
+
+/*
+From Uiverse.io by mayankk234 - https://uiverse.io/mayankk234/warm-sloth-28
+MIT License, Copyright (c) 0xnihilism (0xNihilist ), mayankk234 (Mayank)
+Adapted for KamarKu quick-access tiles in .quote-band while keeping icons intact.
+*/
+.hotel-home-tiles {
+  gap: 20px;
+  width: min(900px, 100%);
+  padding-bottom: 8px;
+}
+
+.hotel-home-tile {
+  position: relative;
+  overflow: hidden;
+  min-height: 132px;
+  gap: 16px;
+  padding: 16px;
+  border: 3px solid var(--accent-100, #f5ebcb);
+  border-radius: 0;
+  background-color: var(--primary-900, #20392f);
+  color: var(--neutral-0, #fffefa);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 6px 6px 0 var(--accent-500, #c9a227);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.hotel-home-tile::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(255, 254, 250, 0.3),
+    transparent
+  );
+  transition: left 0.6s ease;
+}
+
+.hotel-home-tile-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background-color: var(--accent-500, #c9a227);
+  color: var(--primary-900, #20392f);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.hotel-home-tile-icon svg {
+  color: currentColor;
+}
+
+.hotel-home-tile > span:last-child {
+  position: relative;
+  z-index: 1;
+}
+
+.hotel-home-tile:hover::before {
+  left: 100%;
+}
+
+.hotel-home-tile:hover {
+  transform: translate(-2px, -2px);
+  border-color: var(--accent-100, #f5ebcb);
+  background-color: var(--accent-100, #f5ebcb);
+  color: var(--primary-900, #20392f);
+  box-shadow: 8px 8px 0 var(--accent-500, #c9a227);
+}
+
+.hotel-home-tile:hover .hotel-home-tile-icon {
+  background-color: var(--primary-900, #20392f);
+  color: var(--accent-100, #f5ebcb);
+}
+
+.hotel-home-tile:active {
+  transform: translate(6px, 6px);
+  box-shadow: none;
+}
+
+.hotel-home-tile:focus-visible {
+  outline: 3px solid var(--accent-500, #c9a227);
+  outline-offset: 4px;
+}
+
+.hotel-home-tile.lead {
+  border-color: var(--neutral-0, #fffefa);
+  background-color: var(--accent-500, #c9a227);
+  color: var(--primary-900, #20392f);
+  box-shadow: 6px 6px 0 var(--neutral-0, #fffefa);
+}
+
+.hotel-home-tile.lead .hotel-home-tile-icon {
+  background-color: var(--primary-900, #20392f);
+  color: var(--accent-100, #f5ebcb);
+}
+
+.hotel-home-tile.lead:hover {
+  border-color: var(--neutral-0, #fffefa);
+  background-color: var(--accent-100, #f5ebcb);
+  color: var(--primary-900, #20392f);
+  box-shadow: 8px 8px 0 var(--neutral-0, #fffefa);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hotel-home-tile,
+  .hotel-home-tile::before,
+  .hotel-home-tile-icon {
+    transition: none;
+  }
+
+  .hotel-home-tile:hover,
+  .hotel-home-tile:active {
+    transform: none;
+  }
+}
+
+.facility-modal {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--neutral-0);
+  box-shadow: 0 24px 64px rgba(32, 57, 47, 0.2);
+}
+
+.facility-modal > .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid var(--primary-100);
+  border-radius: 999px;
+  background: var(--primary-50);
+  color: var(--primary-700);
+}
+
+.facility-modal .facility-detail-row {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--primary-50) 55%, var(--neutral-0));
+  box-shadow: 0 1px 2px rgba(32, 57, 47, 0.06);
+}
+
+.facility-modal .facility-detail-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.facility-modal .facility-detail-list li {
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--neutral-0);
+  box-shadow: 0 1px 2px rgba(32, 57, 47, 0.06);
+}
+
+@media (max-width: 620px) {
+  .facility-modal .facility-detail-row {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .facility-modal .facility-detail-row strong {
+    text-align: left;
+  }
+
+  .facility-modal .facility-detail-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.booking-modal-ticket .booking-form {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--primary-50) 55%, var(--neutral-0));
+  box-shadow: 0 2px 8px rgba(32, 57, 47, 0.06);
+}
+
+.booking-modal-ticket .booking-form input,
+.booking-modal-ticket .booking-form select {
+  border-color: var(--line);
+  border-radius: 8px;
+  background: var(--neutral-0);
+  box-shadow: 0 1px 2px rgba(32, 57, 47, 0.08);
+  padding: 10px 16px;
+}
+
+.booking-modal-ticket .booking-form > .booking-offset-button {
+  border: 2px solid var(--primary-900);
+  border-radius: 6px;
+  background: var(--primary-900);
+  color: var(--accent-500);
+  padding: 12px 18px;
+  box-shadow: 4px 4px 0 var(--accent-500);
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.booking-modal-ticket .booking-form > .booking-offset-button:hover {
+  background: var(--accent-500);
+  color: var(--primary-900);
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--accent-500);
+}
+
+.booking-modal-ticket .booking-form > .booking-offset-button:active:not(:disabled) {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--accent-500);
+}
+
+@media (max-width: 620px) {
+  .booking-modal-ticket .booking-form {
+    padding: 14px;
   }
 }

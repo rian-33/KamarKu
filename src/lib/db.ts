@@ -155,10 +155,29 @@ export function listRooms() {
   return getDb().prepare('SELECT id,name,description,price,capacity,stock,image,amenities FROM rooms ORDER BY price').all() as RoomRecord[];
 }
 
+export function peakRoomOccupancy(db: DatabaseSync, roomId: string, checkIn: string, checkOut: string) {
+  const bookings = db.prepare("SELECT check_in AS checkIn, check_out AS checkOut FROM bookings WHERE room_id = ? AND status IN ('pending','confirmed') AND check_in < ? AND check_out > ?").all(roomId, checkOut, checkIn) as { checkIn: string; checkOut: string }[];
+  const events = bookings.flatMap((booking) => [
+    { date: booking.checkIn < checkIn ? checkIn : booking.checkIn, change: 1 },
+    { date: booking.checkOut > checkOut ? checkOut : booking.checkOut, change: -1 },
+  ]).sort((a, b) => a.date.localeCompare(b.date));
+  let occupied = 0;
+  let peakOccupied = 0;
+  for (let index = 0; index < events.length;) {
+    const date = events[index].date;
+    let change = 0;
+    while (index < events.length && events[index].date === date) change += events[index++].change;
+    occupied += change;
+    peakOccupied = Math.max(peakOccupied, occupied);
+  }
+  return peakOccupied;
+}
+
 export function availability(checkIn: string, checkOut: string) {
   const db = getDb();
-  return listRooms().map((room) => {
-    const row = db.prepare("SELECT COUNT(*) AS count FROM bookings WHERE room_id = ? AND status IN ('pending','confirmed') AND check_in < ? AND check_out > ?").get(room.id, checkOut, checkIn) as { count: number };
-    return { ...room, amenities: room.amenities.split(','), available: Math.max(0, room.stock - row.count) };
-  });
+  return listRooms().map((room) => ({
+    ...room,
+    amenities: room.amenities.split(','),
+    available: Math.max(0, room.stock - peakRoomOccupancy(db, room.id, checkIn, checkOut)),
+  }));
 }

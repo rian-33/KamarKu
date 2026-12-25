@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getDb, type RoomRecord } from '@/lib/db';
-import { hotelToday } from '@/lib/date';
+import { getDb, peakRoomOccupancy, type RoomRecord } from '@/lib/db';
+import { addDays, hotelToday } from '@/lib/date';
 
 export const runtime = 'nodejs';
 
@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
     const message = error instanceof z.ZodError ? error.issues[0]?.message : 'Format permintaan tidak valid.';
     return NextResponse.json({ error: message }, { status: 400 });
   }
-  if (input.checkIn < hotelToday()) return NextResponse.json({ error: 'Tanggal check-in tidak boleh di masa lalu.' }, { status: 400 });
+  if (input.checkIn < addDays(hotelToday(), 1)) return NextResponse.json({ error: 'Tanggal check-in paling cepat besok.' }, { status: 400 });
   const db = getDb();
   const code = `KK${randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase()}`;
   let total = 0;
@@ -35,8 +35,8 @@ export async function POST(request: NextRequest) {
     const room = db.prepare('SELECT id,name,description,price,capacity,stock,image,amenities FROM rooms WHERE id = ?').get(input.roomId) as RoomRecord | undefined;
     if (!room) { db.exec('ROLLBACK'); return NextResponse.json({ error: 'Tipe kamar tidak ditemukan.' }, { status: 404 }); }
     if (input.guests > room.capacity) { db.exec('ROLLBACK'); return NextResponse.json({ error: 'Jumlah tamu melebihi kapasitas kamar.' }, { status: 400 }); }
-    const occupied = db.prepare("SELECT COUNT(*) AS count FROM bookings WHERE room_id = ? AND status IN ('pending','confirmed') AND check_in < ? AND check_out > ?").get(room.id, input.checkOut, input.checkIn) as { count: number };
-    if (room.stock - occupied.count < 1) { db.exec('ROLLBACK'); return NextResponse.json({ error: 'Kamar ini sudah penuh untuk tanggal yang dipilih.' }, { status: 409 }); }
+    const peakOccupied = peakRoomOccupancy(db, room.id, input.checkIn, input.checkOut);
+    if (room.stock - peakOccupied < 1) { db.exec('ROLLBACK'); return NextResponse.json({ error: 'Kamar ini sudah penuh untuk tanggal yang dipilih.' }, { status: 409 }); }
     const nights = (Date.parse(`${input.checkOut}T00:00:00Z`) - Date.parse(`${input.checkIn}T00:00:00Z`)) / 86400000;
     total = room.price * nights;
     roomName = room.name;

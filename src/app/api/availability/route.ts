@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { availability } from '@/lib/db';
-import { hotelToday } from '@/lib/date';
+import { addDays, hotelToday } from '@/lib/date';
 
 export const runtime = 'nodejs';
 
@@ -13,8 +13,8 @@ const validDate = (value: string | null): value is string => {
 export function GET(request: NextRequest) {
   const checkIn = request.nextUrl.searchParams.get('checkIn');
   const checkOut = request.nextUrl.searchParams.get('checkOut');
-  if (!validDate(checkIn) || !validDate(checkOut) || checkOut <= checkIn || checkIn < hotelToday()) {
-    return NextResponse.json({ error: 'Tanggal check-in dan check-out tidak valid.' }, { status: 400 });
+  if (!validDate(checkIn) || !validDate(checkOut) || checkOut <= checkIn || checkIn < addDays(hotelToday(), 1)) {
+    return NextResponse.json({ error: 'Check-in minimal besok dan check-out harus setelah check-in.' }, { status: 400 });
   }
   return NextResponse.json({ rooms: availability(checkIn, checkOut) }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
 }

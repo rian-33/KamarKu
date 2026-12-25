@@ -67,7 +67,7 @@
 .secureNote svg { width: 17px; height: 17px; fill: none; stroke: #ddc771; stroke-width: 1.6; }
 /* From Uiverse.io by 0xnihilism - https://uiverse.io/0xnihilism/nasty-husky-13
 MIT License, Copyright (c) 0xnihilism (0xNihilist ) */
-.card { position: relative; top: -24px; padding: 38px; border: 4px solid #1b3a2f; border-radius: 0; background: #fbfaf6; color: #1b3a2f; box-shadow: 12px 12px 0 #c9a227; transition: transform .3s,box-shadow .3s; animation: rise .65s both; }
+.card { position: relative; top: -24px; padding: 38px; border: 4px solid #1b3a2f; border-radius: 10px; background: #fbfaf6; color: #1b3a2f; box-shadow: 12px 12px 0 #c9a227; transition: transform .3s,box-shadow .3s; animation: rise .65s both; }
 .card:hover { transform: translate(-5px,-5px); box-shadow: 17px 17px 0 #c9a227; }
 .cardEyebrow { color: #64836a; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; }
 .formTitle { position: relative; display: block; width: fit-content; max-width: 100%; overflow: hidden; margin: 9px 0 6px; font: 900 32px/1.2 Georgia,'Times New Roman',serif; letter-spacing: -.7px; color: #1b3a2f; text-transform: uppercase; }
@@ -87,7 +87,7 @@ MIT License, Copyright (c) 0xnihilism (0xNihilist ) */
 .passwordToggle:hover { background: #f0f4ee; }
 .passwordToggle:focus-visible,.submit:focus-visible,.back:focus-visible { outline: 3px solid #c9a227; outline-offset: 3px; }
 .error { margin: 0; padding: 10px 12px; border: 1px solid #e8c9c2; border-radius: 6px; background: #fff4f1; color: #9e3528; font-size: 12px; }
-.submit { position: relative; display: flex; width: 100%; min-height: 49px; align-items: center; justify-content: center; gap: 12px; overflow: hidden; margin-top: 3px; border: 2px solid #1b3a2f; border-radius: 4px; background: #c9a227; color: #1b3a2f; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 4px 4px 0 #1b3a2f; transition: transform .16s,box-shadow .16s; }
+.submit { position: relative; display: flex; width: 100%; min-height: 49px; align-items: center; justify-content: center; gap: 12px; overflow: hidden; margin-top: 3px; border: 2px solid #1b3a2f; border-radius: 8px; background: #c9a227; color: #1b3a2f; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 4px 4px 0 #1b3a2f; transition: transform .16s,box-shadow .16s; }
 .submit::before { content: "Lanjutkan"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #c9a227; color: #1b3a2f; transform: translateY(100%); transition: transform .3s; }
 .submit:hover:not(:disabled) { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 #1b3a2f; }
 .submit:hover:not(:disabled)::before { transform: translateY(0); }

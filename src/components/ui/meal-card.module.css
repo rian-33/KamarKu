@@ -1,0 +1,196 @@
+/*
+From Uiverse.io by 0xnihilism - https://uiverse.io/0xnihilism/curvy-mouse-46
+MIT License, Copyright (c) 0xnihilism (0xNihilist ), 0xnihilism (0xNihilist )
+*/
+
+.container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  background-color: var(--neutral-0, #fffefa);
+  border: 5px solid var(--primary-900, #20392f);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 15px 15px 0 rgba(32, 57, 47, 0.55);
+  transition: transform 0.3s, box-shadow 0.3s;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.container:hover {
+  transform: translate(-5px, -5px);
+  box-shadow: 20px 20px 0 rgba(32, 57, 47, 0.22);
+}
+
+.header {
+  background-color: var(--primary-900, #20392f);
+  color: var(--neutral-0, #fffefa);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 4px solid var(--primary-900, #20392f);
+}
+
+.header::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--accent-500, #c9a227) 0,
+    var(--accent-500, #c9a227) 10px,
+    var(--primary-900, #20392f) 10px,
+    var(--primary-900, #20392f) 20px
+  );
+  opacity: 0.12;
+  animation: stripeAnimation 20s linear infinite;
+}
+
+@keyframes stripeAnimation {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.title {
+  display: block;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  position: relative;
+  z-index: 1;
+  color: var(--neutral-0, #fffefa);
+  text-shadow: 3px 3px 0 rgba(201, 162, 39, 0.75);
+}
+
+.subtitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent-100, #f5ebcb);
+  position: relative;
+  z-index: 1;
+}
+
+.body {
+  flex: 1;
+  padding: 20px 20px 58px;
+}
+
+.label {
+  display: block;
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary-700, #345747);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1.5px solid var(--line, #e6e1d7);
+  color: var(--neutral-900, #25342d);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.item:last-child {
+  border-bottom: 0;
+}
+
+.bullet {
+  color: var(--accent-500, #c9a227);
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.decor {
+  position: absolute;
+  bottom: -8px;
+  right: -8px;
+  background-color: var(--accent-500, #c9a227);
+  color: var(--primary-900, #20392f);
+  padding: 6px 14px 10px 12px;
+  transform: rotate(-5deg);
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  border: 3px solid var(--primary-900, #20392f);
+  transition: transform 0.3s;
+  z-index: 2;
+}
+
+.container:hover .decor {
+  transform: rotate(3deg) scale(1);
+}
+
+@keyframes glitch {
+  0% {
+    transform: translate(0);
+  }
+
+  20% {
+    transform: translate(-2px, 2px);
+  }
+
+  40% {
+    transform: translate(-2px, -2px);
+  }
+
+  60% {
+    transform: translate(2px, 2px);
+  }
+
+  80% {
+    transform: translate(2px, -2px);
+  }
+
+  100% {
+    transform: translate(0);
+  }
+}
+
+.container:hover .title {
+  animation: glitch 0.3s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .container,
+  .decor {
+    transition: none;
+  }
+
+  .header::before,
+  .container:hover .title {
+    animation: none;
+  }
+
+  .container:hover,
+  .container:hover .decor {
+    transform: none;
+  }
+}
