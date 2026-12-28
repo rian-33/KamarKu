@@ -12,6 +12,10 @@ const starterRooms = [
   ['garden', 'Garden Room', 'Kamar nyaman dengan balkon pribadi menghadap taman tropis.', 780000, 2, 5, 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85', 'King bed,Balkon,Wi-Fi,Sarapan'],
   ['deluxe', 'Deluxe Retreat', 'Ruang lega dengan interior kayu hangat dan area duduk santai.', 1120000, 2, 4, 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=85', 'King bed,Bathtub,Wi-Fi,Sarapan'],
   ['family', 'Family Suite', 'Ruang luas untuk keluarga, lengkap dengan ruang keluarga terpisah.', 1680000, 4, 3, 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85', '2 kamar,Ruang keluarga,Wi-Fi,Sarapan'],
+  ['family-garden', 'Family Garden Villa', 'Villa keluarga dengan dua kamar tidur dan teras pribadi yang menghadap taman tropis.', 2180000, 4, 3, 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85', '2 kamar tidur,Teras pribadi,Ruang keluarga,Wi-Fi,Sarapan'],
+  ['family-pool', 'Family Pool Suite', 'Suite keluarga dengan area duduk luas dan akses langsung ke kolam renang.', 2580000, 5, 2, 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=85', '2 kamar tidur,Akses kolam renang,Ruang keluarga,Wi-Fi,Sarapan'],
+  ['group-retreat', 'Group Retreat Residence', 'Hunian lega untuk perjalanan bersama, dilengkapi tiga area tidur dan ruang berkumpul.', 2980000, 5, 2, 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85', '3 area tidur,Ruang keluarga,Dapur kecil,Wi-Fi,Sarapan'],
+  ['grand-family-villa', 'Grand Family Villa', 'Villa terbesar untuk keluarga besar dengan tiga kamar tidur dan ruang makan bersama.', 3580000, 6, 2, 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=85', '3 kamar tidur,Ruang makan,Teras pribadi,Wi-Fi,Sarapan'],
 ] as const;
 const starterFacilities = [
   ['Kolam Renang Tropis', 'Relaksasi', 'Kolam renang outdoor dikelilingi taman rimbun, buka setiap hari pukul 07.00–20.00.', 'https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=900&q=80'],
@@ -119,6 +123,11 @@ export function getDb() {
     for (const room of starterRooms) insert.run(...room);
     }
     markSeed.run('starter-rooms-v1', 'done');
+  }
+  if (!hasSeed('family-rooms-v1')) {
+    const insert = db.prepare('INSERT OR IGNORE INTO rooms (id,name,description,price,capacity,stock,image,amenities) VALUES (?,?,?,?,?,?,?,?)');
+    for (const room of starterRooms.slice(3)) insert.run(...room);
+    markSeed.run('family-rooms-v1', 'done');
   }
   if (!hasSeed('starter-facilities-v1')) {
     const facilityCount = db.prepare('SELECT COUNT(*) AS count FROM facilities').get() as { count: number };

@@ -72,6 +72,46 @@ const initialRooms: Room[] = [
       'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85',
     amenities: ['2 kamar', 'Ruang keluarga', 'Wi-Fi', 'Sarapan'],
   },
+  {
+    id: 'family-garden',
+    name: 'Family Garden Villa',
+    description: 'Villa keluarga dengan dua kamar tidur dan teras pribadi yang menghadap taman tropis.',
+    price: 2180000,
+    capacity: 4,
+    stock: 3,
+    image: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85',
+    amenities: ['2 kamar tidur', 'Teras pribadi', 'Ruang keluarga', 'Wi-Fi', 'Sarapan'],
+  },
+  {
+    id: 'family-pool',
+    name: 'Family Pool Suite',
+    description: 'Suite keluarga dengan area duduk luas dan akses langsung ke kolam renang.',
+    price: 2580000,
+    capacity: 5,
+    stock: 2,
+    image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=85',
+    amenities: ['2 kamar tidur', 'Akses kolam renang', 'Ruang keluarga', 'Wi-Fi', 'Sarapan'],
+  },
+  {
+    id: 'group-retreat',
+    name: 'Group Retreat Residence',
+    description: 'Hunian lega untuk perjalanan bersama, dilengkapi tiga area tidur dan ruang berkumpul.',
+    price: 2980000,
+    capacity: 5,
+    stock: 2,
+    image: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85',
+    amenities: ['3 area tidur', 'Ruang keluarga', 'Dapur kecil', 'Wi-Fi', 'Sarapan'],
+  },
+  {
+    id: 'grand-family-villa',
+    name: 'Grand Family Villa',
+    description: 'Villa terbesar untuk keluarga besar dengan tiga kamar tidur dan ruang makan bersama.',
+    price: 3580000,
+    capacity: 6,
+    stock: 2,
+    image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=85',
+    amenities: ['3 kamar tidur', 'Ruang makan', 'Teras pribadi', 'Wi-Fi', 'Sarapan'],
+  },
 ];
 const initialFacilities: Facility[] = [
   {
@@ -250,7 +290,6 @@ export default function HomePage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [serverAvailability, setServerAvailability] = useState<Record<string, number>>({});
   const [availabilityPending, setAvailabilityPending] = useState(true);
-  const [searchLoading, setSearchLoading] = useState(false);
   const [notice, setNotice] = useState('');
   const [lookup, setLookup] = useState('');
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
@@ -303,11 +342,9 @@ export default function HomePage() {
         setRooms(fetched.map((room) => ({ ...room, amenities: room.amenities })));
         setServerAvailability(Object.fromEntries(fetched.map((room) => [room.id, room.available])));
         setAvailabilityPending(false);
-        setSearchLoading(false);
       } catch (error) {
         if (active) {
           setAvailabilityPending(false);
-          setSearchLoading(false);
           setNotice(
             error instanceof DOMException && error.name === 'TimeoutError'
               ? 'Pencarian terlalu lama. Periksa koneksi lalu coba kembali.'
@@ -426,16 +463,6 @@ export default function HomePage() {
   }
   function showRooms() {
     navigateTab('kamar');
-  }
-  function handleRoomSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (checkIn < tomorrow() || checkOut <= checkIn) {
-      setNotice('Pilih check-in mulai besok dan check-out setelah tanggal check-in.');
-      return;
-    }
-    setSearchLoading(true);
-    setSearchedDates({ checkIn, checkOut });
-    setNotice('');
   }
   async function submitBooking(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -719,9 +746,7 @@ export default function HomePage() {
         <section className="quick-grid container">{[{ title: 'Kamar & Suite', text: 'Ruang istirahat pilihan untuk setiap perjalanan.', image: initialRooms[1].image, to: 'kamar' as Tab, number: '01' }, { title: 'Fasilitas', text: 'Temukan cara baru untuk bersantai dan beraktivitas.', image: 'https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=900&q=80', to: 'fasilitas' as Tab, number: '02' }, { title: 'Rasa & Cerita', text: 'Menu musiman yang diracik dari bahan setempat.', image: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80', to: 'makan' as Tab, number: '03' }].map((card) => <button className="quick-card" key={card.title} onClick={() => navigateTab(card.to)}><div className="quick-photo" style={{ backgroundImage: `url(${card.image})` }}><span>{card.number}</span><b><HotelIcon name="arrow-up-right" size={18}/></b></div><h3>{card.title}</h3><p>{card.text}</p></button>)}</section>
         <section className="quote-band"><div className="quote-inner"><span className="eyebrow eyebrow-light">MENGAPA KAMARKU</span><h2>“Keramahan yang terasa,<br/><em>kenangan yang tinggal.”</em></h2><div className="hotel-home-tiles" aria-label="Akses cepat"><button className="hotel-home-tile lead" type="button" onClick={showRooms}><span className="hotel-home-tile-icon" aria-hidden="true"><HotelIcon name="calendar" size={22}/></span><span>Pesan kamar</span></button><button className="hotel-home-tile" type="button" onClick={() => navigateTab('fasilitas')}><span className="hotel-home-tile-icon" aria-hidden="true"><HotelIcon name="sparkles" size={22}/></span><span>Jelajahi fasilitas</span></button><button className="hotel-home-tile" type="button" onClick={() => navigateTab('makan')}><span className="hotel-home-tile-icon" aria-hidden="true"><HotelIcon name="utensils" size={22}/></span><span>Lihat menu &amp; jam makan</span></button><button className="hotel-home-tile" type="button" onClick={() => { navigateTab('beranda'); window.setTimeout(() => document.getElementById('booking-lookup')?.scrollIntoView({ behavior: 'smooth' }), 50); }}><span className="hotel-home-tile-icon" aria-hidden="true"><HotelIcon name="clipboard" size={22}/></span><span>Cek pemesanan</span></button></div></div></section>
       </>}
-      {tab === 'kamar' && <section className="page-section container"><PageHead eyebrow="ISTIRAHAT DENGAN CARA ANDA" title={<>Kamar & <em>Suite</em></>} text="Pilih ruang yang paling pas untuk perjalanan Anda. Ketersediaan diperbarui berdasarkan tanggal menginap."/><form className="search-panel" onSubmit={handleRoomSearch}><div className="ukc-button-raised ukc-raised-fields"><label>Check-in<input className="ukc-raised-control" type="date" min={tomorrow()} value={checkIn} onChange={(e) => setCheckIn(e.target.value)}/></label><label>Check-out<input className="ukc-raised-control" type="date" min={addDays(checkIn, 1)} value={checkOut} onChange={(e) => setCheckOut(e.target.value)}/></label><label>Tamu<select className="ukc-raised-control" value={guests} onChange={(e) => setGuests(Number(e.target.value))}>{[1,2,3,4,5,6].map((n)=><option key={n} value={n}>{n} tamu</option>)}</select></label><label>Nama kamar<input className="ukc-raised-control" type="search" value={roomQuery} onChange={(e) => setRoomQuery(e.target.value)} placeholder="Mis. Deluxe Retreat" autoComplete="off"/></label></div><button className="room-search-btn" type="submit" disabled={searchLoading} aria-busy={searchLoading}>
-        {searchLoading ? <><svg className="search-spinner" viewBox="0 0 100 100" aria-hidden="true"><circle className="search-spinner-track" cx="50" cy="50" r="44"/><circle className="search-spinner-progress" cx="50" cy="50" r="44"/></svg><span role="status">Mencari kamar…</span></> : <><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Cari kamar</span><kbd>Enter</kbd></>}
-      </button></form><div className="results-caption"><span>{availabilityPending ? 'Memeriksa ketersediaan…' : roomQuery.trim() ? `${visibleRooms.length} tipe kamar cocok dengan “${roomQuery.trim()}”` : `${visibleRooms.filter((r) => r.available > 0).length} tipe kamar tersedia`}</span><span>{searchedDates.checkIn} – {searchedDates.checkOut}</span></div>{availabilityPending && <div className="room-loading" role="status" aria-live="polite"><svg className="search-spinner" viewBox="0 0 100 100" aria-hidden="true"><circle className="search-spinner-track" cx="50" cy="50" r="44"/><circle className="search-spinner-progress" cx="50" cy="50" r="44"/></svg><span>Sedang memeriksa ketersediaan kamar…</span></div>}{!availabilityPending && <><div className="room-grid">{visibleRooms.map((room) => <RoomCard key={room.id} name={room.name} description={room.description} priceLabel={rupiah(room.price)} capacity={room.capacity} available={room.available} image={room.image} amenities={room.amenities} onBook={() => { setSelectedRoom(room); setGuestName(''); setGuestEmail(''); setNotice(''); }} />)}</div>{visibleRooms.length === 0 && <div className="empty-state"><span>⌂</span><h3>{roomQuery.trim() ? 'Kamar tidak ditemukan' : 'Belum ada kamar untuk pilihan ini'}</h3><p>{roomQuery.trim() ? `Tidak ada tipe kamar yang cocok dengan “${roomQuery.trim()}”.` : 'Coba ubah tanggal atau jumlah tamu untuk melihat pilihan lainnya.'}</p>{roomQuery.trim() ? <button className="button button-outline" onClick={() => setRoomQuery('')}>Hapus pencarian</button> : <button className="button button-outline" onClick={() => { setCheckIn(tomorrow()); setCheckOut(dayAfterTomorrow()); setSearchedDates({ checkIn: tomorrow(), checkOut: dayAfterTomorrow() }); setGuests(2); }}>Ubah pencarian</button>}</div>}</>}</section>}
+      {tab === 'kamar' && <section className="page-section container"><PageHead eyebrow="ISTIRAHAT DENGAN CARA ANDA" title={<>Kamar & <em>Suite</em></>} text="Pilih ruang yang paling pas untuk perjalanan Anda. Ketersediaan diperbarui berdasarkan tanggal menginap."/><form className="search-panel" onSubmit={(event) => event.preventDefault()}><div className="ukc-button-raised ukc-raised-fields"><label>Check-in<input className="ukc-raised-control" type="date" min={tomorrow()} value={checkIn} onChange={(e) => { const nextCheckIn = e.target.value; const nextCheckOut = checkOut <= nextCheckIn ? addDays(nextCheckIn, 1) : checkOut; setCheckIn(nextCheckIn); setCheckOut(nextCheckOut); setSearchedDates({ checkIn: nextCheckIn, checkOut: nextCheckOut }); }}/></label><label>Check-out<input className="ukc-raised-control" type="date" min={addDays(checkIn, 1)} value={checkOut} onChange={(e) => { const nextCheckOut = e.target.value; setCheckOut(nextCheckOut); setSearchedDates({ checkIn, checkOut: nextCheckOut }); }}/></label><label>Tamu<select className="ukc-raised-control" value={guests} onChange={(e) => setGuests(Number(e.target.value))}>{[1,2,3,4,5,6].map((n)=><option key={n} value={n}>{n} tamu</option>)}</select></label><label>Cari kamar<input className="ukc-raised-control" type="search" value={roomQuery} onChange={(e) => setRoomQuery(e.target.value)} placeholder="Ketik nama tipe kamar" autoComplete="off"/></label></div></form><div className="results-caption"><span>{availabilityPending ? 'Memeriksa ketersediaan…' : roomQuery.trim() ? `${visibleRooms.length} tipe kamar cocok dengan “${roomQuery.trim()}”` : `${visibleRooms.filter((r) => r.available > 0).length} tipe kamar tersedia`}</span><span>{searchedDates.checkIn} – {searchedDates.checkOut}</span></div>{availabilityPending && <div className="room-loading" role="status" aria-live="polite"><svg className="search-spinner" viewBox="0 0 100 100" aria-hidden="true"><circle className="search-spinner-track" cx="50" cy="50" r="44"/><circle className="search-spinner-progress" cx="50" cy="50" r="44"/></svg><span>Sedang memeriksa ketersediaan kamar…</span></div>}{!availabilityPending && <><div className="room-grid">{visibleRooms.map((room) => <RoomCard key={room.id} name={room.name} description={room.description} priceLabel={rupiah(room.price)} capacity={room.capacity} available={room.available} image={room.image} amenities={room.amenities} onBook={() => { setSelectedRoom(room); setGuestName(''); setGuestEmail(''); setNotice(''); }} />)}</div>{visibleRooms.length === 0 && <div className="empty-state"><span>⌂</span><h3>{roomQuery.trim() ? 'Kamar tidak ditemukan' : 'Belum ada kamar untuk pilihan ini'}</h3><p>{roomQuery.trim() ? `Tidak ada tipe kamar yang cocok dengan “${roomQuery.trim()}”.` : 'Coba ubah pencarian untuk melihat pilihan lainnya.'}</p>{roomQuery.trim() && <button className="button button-outline" onClick={() => setRoomQuery('')}>Hapus pencarian</button>}</div>}</>}</section>}
       {tab === 'fasilitas' && <section className="page-section container"><PageHead eyebrow="RUANG UNTUK MENIKMATI WAKTU" title={<>Fasilitas <em>kami</em></>} text="Setiap sudut dirancang agar Anda dapat beristirahat, menjelajah, dan merasa lebih baik."/><div className="filters">{['Semua', ...Array.from(new Set(facilityItems.map((f)=>f.category)))].map((name)=><button key={name} className={category===name?'selected':''} onClick={()=>setCategory(name)}>{name}</button>)}</div><div className="facility-grid">{visibleFacilities.map((item)=><FacilityCard key={item.name} name={item.name} category={item.category} description={item.description} image={item.image} icon={facilityDetails[item.name]?.icon ?? 'sparkles'} hours={facilityDetails[item.name]?.hours} onOpen={()=>setSelectedFacility(item)} />)}</div></section>}
       {tab === 'makan' && <section className="page-section container"><PageHead eyebrow="DARI DAPUR KAMARKU" title={<>Rasa yang <em>dirayakan.</em></>} text="Menu berganti mengikuti musim dan hasil terbaik dari kebun sekitar. Selalu ada sesuatu yang baru di meja."/><div className="meal-date"><label>Pilih tanggal menu <input type="date" value={mealDate} onChange={(e)=>setMealDate(e.target.value)}/></label><span>Menu untuk {new Intl.DateTimeFormat('id-ID',{dateStyle:'full'}).format(new Date(`${mealDate}T12:00:00`))}</span></div><div className="meal-grid">{mealItems.map((meal)=><MealCard key={meal.type} type={meal.type} time={meal.time} dishes={meal.dishes} />)}</div><div className="info-note"><span><HotelIcon name="sparkles" size={18}/></span><p>Memiliki alergi atau kebutuhan khusus? Hubungi tim kami sebelum kedatangan, kami senang membantu.</p></div></section>}
       {tab === 'tentang' && <section className="page-section container"><PageHead eyebrow="CERITA KAMARKU" title={<>Tempat untuk <em>kembali.</em></>} text="KamarKu Hotel & Retreat menyambut Anda untuk beristirahat dan menikmati waktu dengan lebih tenang."/><div className="about-image"/><div className="about-columns"><div><span className="eyebrow">TENTANG KAMARKU</span><h2>Ruang untuk<br/><em>beristirahat.</em></h2></div><div><p>Temukan pilihan kamar, fasilitas, dan menu yang tersedia selama menginap. Informasi di halaman ini dapat diperbarui oleh tim hotel.</p><p>Untuk pertanyaan mengenai kebijakan dan kebutuhan khusus, silakan hubungi tim kami sebelum kedatangan.</p></div></div><details className="policy"><summary>Kebijakan menginap</summary><p>Check-in mulai pukul 14.00 dan check-out pukul 12.00. Hubungi tim hotel untuk memastikan kebijakan terbaru sebelum memesan.</p></details></section>}
