@@ -93,6 +93,15 @@ export function getDb() {
       early_checkout_refund_status TEXT,
       CHECK(check_out > check_in)
     );
+    CREATE TABLE IF NOT EXISTS reviews (
+      id TEXT PRIMARY KEY,
+      guest_name TEXT NOT NULL,
+      rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
+      comment TEXT NOT NULL,
+      aspects TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS reviews_created_at ON reviews(created_at DESC);
     CREATE INDEX IF NOT EXISTS bookings_room_dates ON bookings(room_id, check_in, check_out, status);
     CREATE TABLE IF NOT EXISTS facilities (
       id TEXT PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL,

@@ -4,7 +4,7 @@
   "description": "\"#KamarKu\"",
   "main": "index.js",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --hostname ::",
     "build": "next build",
     "start": "next start"
   },
