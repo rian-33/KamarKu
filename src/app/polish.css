@@ -2033,8 +2033,11 @@ Adapted for KamarKu quick-access tiles in .quote-band while keeping icons intact
 /* Keep the site's typography consistent across public and admin surfaces. */
 :root { --site-font: 'Source Sans 3', Arial, sans-serif; }
 body { font-family: var(--site-font); }
-body *:not(code):not(kbd):not([class*='barcodeId']) {
-  font-family: var(--site-font) !important;
+button,
+input,
+select,
+textarea {
+  font-family: var(--site-font);
 }
 
 .facility-modal {
@@ -2137,5 +2140,22 @@ body *:not(code):not(kbd):not([class*='barcodeId']) {
 @media (max-width: 620px) {
   .booking-modal-ticket .booking-form {
     padding: 14px;
+  }
+}
+
+
+@media (max-width: 620px) {
+  .hotel-pill-nav .top-actions {
+    gap: 6px;
+  }
+
+  .hotel-nav-check,
+  .hotel-nav-admin {
+    padding-inline: 8px;
+    font-size: 10px;
+  }
+
+  .brand small {
+    letter-spacing: 1.8px;
   }
 }
